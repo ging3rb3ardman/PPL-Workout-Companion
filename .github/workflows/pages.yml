@@ -1,0 +1,48 @@
+# Publishes the app to GitHub Pages on every push to main: <site>/ = ppl-workout-companion.html
+# One-time setup: repository Settings > Pages > Source: "GitHub Actions".
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Run the checks
+        run: node "HTML Utility Files/test.js"
+
+      - name: Assemble the site
+        run: |
+          mkdir _site
+          cp ppl-workout-companion.html _site/index.html
+          cp LICENSE THIRD-PARTY-LICENSES.txt _site/
+
+      - uses: actions/upload-pages-artifact@v5
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

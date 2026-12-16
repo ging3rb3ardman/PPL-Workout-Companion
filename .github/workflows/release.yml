@@ -1,0 +1,45 @@
+# Attaches ppl-workout-companion.html to a GitHub Release, ready to download.
+# - Push a version tag (git tag v1.0.0, then git push origin v1.0.0): creates the release for that tag.
+# - If the release already exists (made on GitHub's website first), the file is added to it instead.
+# - Actions > Release > Run workflow, with a tag: does the same for a tag that's already pushed, for
+#   example to attach the file to a release that was made without it.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag of the release to attach the file to (for example v1.0.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}   # the tagged version, also when run by hand
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Run the checks
+        run: node "HTML Utility Files/test.js"
+
+      - name: Create the release, or add the file to it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" ppl-workout-companion.html --clobber
+          else
+            gh release create "$TAG" ppl-workout-companion.html --title "PPL Workout Companion $TAG" --generate-notes
+          fi

@@ -1,0 +1,828 @@
+/**
+ * @file app.css
+ * @brief The look: Calibration Companion's cassette-futurism theme (dark only) on Material Web components.
+ *
+ * Square everything, monospace type, framed "windows", LED status beacons and labels that attach to a frame's edge.
+ * The palettes, corner cuts, tank tread and slot labels are Calibration Companion's, unchanged apart from names;
+ * the day panel, sets, rest card and week list are this page's own.
+ *
+ * @par Map of this file
+ * - **palettes** (`:root`): Phosphor (default) and Ember as roles (`--c-*`), mapped onto Material's `--md-sys-*` tokens:
+ *   frame = "where you are", btn = "what you can press", done / warn / err = status (always with a text label)
+ * - **layout**: static page: the window never scrolls; the tread stage fills the rest
+ * - **frame-break cells, corner cuts**: the cell and chamfer kit
+ * - **header, day panel**: the brand window with hung tabs; the day's name, date, gauge, weekday strip and muscles
+ * - **steps**: the exercise cards, target readout and set boxes
+ * - **rest card, week, dialogs, snackbar**
+ * - **tank tread, celebration, slot labels**: see tread.js
+ * - **screen effects**: the layers of the CRT looks, see screen.js
+ * - **small screens, phone chrome, reduced motion**
+ */
+:root, :root[data-palette="ember"] {
+  --c-bg: #17110d; --c-lowest: #120d0a; --c-panel: #201712; --c-group: #281c15; --c-high: #30221a; --c-highest: #3a2a20;
+  --c-line: #917060; --c-line-2: #43302a; --c-text: #e8c9a8; /* sand: no white anywhere */ --c-dim: #bea898;
+  --c-frame: #d74525; --c-frame-text: #f08a64; --c-on-frame: #000000;
+  --c-btn: #f2b33d; --c-on-btn: #1a1206;
+  --c-done: #7fc2b5;
+  --c-warn: #f2b33d; --c-warn-container: #3d2a10; --c-on-warn-container: #ffdca0;
+  --c-err: #ff6a55; --c-on-err: #2a0804; --c-err-container: #4a1810; --c-on-err-container: #ffd9d2;
+  --c-off: #3b2b22; --c-off-line: #120c09; --c-stripe: #3a2a22;
+}
+:root[data-palette="phosphor"] {
+  --c-bg: #0f120b; --c-lowest: #0b0e08; --c-panel: #151a10; --c-group: #1a2013; --c-high: #212818; --c-highest: #29321e;
+  --c-line: #62744b; --c-line-2: #323c27; --c-text: #c9e3a0; /* pale phosphor green: no white anywhere */ --c-dim: #a9b697;
+  --c-frame: #81d109; --c-frame-text: #81d109; --c-on-frame: #0d1204;
+  --c-btn: #81d109; --c-on-btn: #0d1204;
+  --c-done: #5ec4d6;
+  --c-warn: #f2b33d; --c-warn-container: #33290e; --c-on-warn-container: #ffdca0;
+  --c-err: #ff6a4d; --c-on-err: #2a0804; --c-err-container: #4a1810; --c-on-err-container: #ffd9d2;
+  --c-off: #2e3626; --c-off-line: #0b0e08; --c-stripe: #2a3320;
+}
+:root {
+  color-scheme: dark;
+
+  /* Material roles <- palette roles */
+  --md-sys-color-primary: var(--c-btn); --md-sys-color-on-primary: var(--c-on-btn);
+  --md-sys-color-primary-container: var(--c-frame); --md-sys-color-on-primary-container: var(--c-on-frame);
+  --md-sys-color-secondary: var(--c-frame-text); --md-sys-color-on-secondary: var(--c-on-frame);
+  --md-sys-color-secondary-container: var(--c-highest); --md-sys-color-on-secondary-container: var(--c-text);
+  --md-sys-color-tertiary: var(--c-frame-text); --md-sys-color-on-tertiary: var(--c-on-frame);
+  --md-sys-color-tertiary-container: var(--c-highest); --md-sys-color-on-tertiary-container: var(--c-text);
+  --md-sys-color-error: var(--c-err); --md-sys-color-on-error: var(--c-on-err);
+  --md-sys-color-error-container: var(--c-err-container); --md-sys-color-on-error-container: var(--c-on-err-container);
+  --md-sys-color-background: var(--c-bg); --md-sys-color-on-background: var(--c-text);
+  --md-sys-color-surface: var(--c-bg); --md-sys-color-on-surface: var(--c-text);
+  --md-sys-color-surface-variant: var(--c-line-2); --md-sys-color-on-surface-variant: var(--c-dim);
+  --md-sys-color-surface-dim: var(--c-bg); --md-sys-color-surface-bright: var(--c-highest);
+  --md-sys-color-surface-container-lowest: var(--c-lowest); --md-sys-color-surface-container-low: var(--c-panel);
+  --md-sys-color-surface-container: var(--c-group); --md-sys-color-surface-container-high: var(--c-high);
+  --md-sys-color-surface-container-highest: var(--c-highest);
+  --md-sys-color-outline: var(--c-line); --md-sys-color-outline-variant: var(--c-line-2);
+  --md-sys-color-inverse-surface: var(--c-highest); --md-sys-color-inverse-on-surface: var(--c-text);
+  --md-sys-color-inverse-primary: var(--c-frame);
+  --md-sys-color-surface-tint: transparent; --md-sys-color-shadow: #000000; --md-sys-color-scrim: #000000;
+
+  /* Text weight. The plain face has real weights. The brand face has only a light one, so it's thickened with an outline in its
+     own color. Both are monospace, so nothing moves. Heavier still under a screen effect: see "screen effects". */
+  --w-body: 500; --w-small: 500; --stroke: 0.022em;
+  --md-ref-typeface-weight-regular: var(--w-body); --md-ref-typeface-weight-medium: var(--w-small);
+  --md-ref-typeface-brand: 'Share Tech Mono', 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  --md-ref-typeface-plain: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* square everything (Cassette) */
+  --md-sys-shape-corner-none: 0px; --md-sys-shape-corner-extra-small: 0px; --md-sys-shape-corner-small: 0px;
+  --md-sys-shape-corner-medium: 0px; --md-sys-shape-corner-large: 0px; --md-sys-shape-corner-extra-large: 0px;
+  --md-sys-shape-corner-full: 0px;
+
+  /* motion: material-web doesn't read --md-sys-motion (docs/theming), so these are only for our own CSS */
+  --x-ease: cubic-bezier(0.2, 0, 0, 1); --x-ease-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --x-dur-short: 150ms; --x-dur-medium: 300ms; --x-flip: 432ms; /* --x-flip must match FLIP_MS in app.js */
+  /* Step switch = fade-out (--x-lens-out) then flip + fade-in together: 216 + 584 = 800ms total.
+     --x-lens-out must match LENS_OUT_MS in app.js. */
+  --x-lens-out: 216ms; --x-lens: 584ms;
+  --x-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --x-cut: 9px; /* Cassette cut corner on filled buttons */
+
+  /* component-wide token overrides */
+  --md-icon-size: 24px;
+  --md-dialog-container-color: var(--md-sys-color-surface-container-high);
+  --md-menu-container-color: var(--md-sys-color-surface-container-high);
+  --md-list-container-color: transparent;
+  --md-elevated-card-container-elevation: 0;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; } /* component display rules must not defeat the hidden attribute */
+html, body { background: var(--md-sys-color-background); color: var(--c-text); height: 100%; overflow: hidden; } /* static page: nothing scrolls the window */
+html { scrollbar-color: var(--md-sys-color-outline-variant) transparent; } /* inherited by whatever does scroll */
+body {
+  margin: 0; color: var(--md-sys-color-on-background); font-family: var(--md-ref-typeface-plain);
+  font-size: 14px; line-height: 20px; font-weight: var(--w-body); -webkit-font-smoothing: antialiased;
+  font-synthesis: none; /* Share Tech Mono has one weight: never fake-bold it */
+}
+/* Un-upgraded custom elements (before the bundle runs) shouldn't flash unstyled content. */
+:not(:defined) { visibility: hidden; }
+md-icon > svg { width: 100%; height: 100%; display: block; }
+h1, h2, p { margin: 0; }
+
+/* ---------- layout ---------- */
+/* Safe areas: the page may be drawn under a phone's status and gesture bars (viewport-fit=cover; the Android app
+   always is). Capacitor's SystemBars sets --safe-area-inset-*; browsers give env(). Both are 0 on a desktop. */
+:root {
+  --safe-t: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-r: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --safe-b: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-l: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --panel: 3px; /* the line round the top panels (header, day, week, the phone's folded bar): one width for all, heavier than the 2px of everything else */
+}
+.page { max-width: 820px; margin: 0 auto; padding: calc(8px + var(--safe-t)) calc(16px + var(--safe-r)) var(--safe-b) calc(16px + var(--safe-l)); height: 100dvh; display: flex; flex-direction: column; }
+.page > .top-bar { flex: none; }
+/* Workout = day panel (fixed) + tread stage (fills the rest). Week scrolls inside its panel. */
+#panel-workout { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#panel-workout > .session { flex: none; }
+#panel-week { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -16px; padding: 0 16px 24px; }
+#tread-stage { flex: 1; min-height: 140px; position: relative; overflow: clip; margin: 0 -16px; }
+/* ---------- frame-break cells (after the Cassette banner; rules R1-R6 in Calibration Companion's docs) ----------
+   Cells attach to a frame's edge and share its line: .hang.tl / .tr rest on the top line, .hang.bl / .br
+   hang from the bottom line. They're placed against the frame's padding box, so a cell's 2px border lands
+   exactly on the frame's 2px border (--cell-line = that frame's line colour). Filled (.on, pressed,
+   selected) = the current one (R4). Boxed = pressable, in the action colour (R5); bare .meta is info. */
+.hang { position: absolute; display: flex; align-items: center; z-index: 2; }
+.hang.tl { left: -2px; bottom: 100%; }
+.hang.tr { right: -2px; bottom: 100%; }
+.hang.bl { left: -2px; top: 100%; }
+.hang.br { right: -2px; top: 100%; }
+/* On the top panels the line is --panel wide: the groups move out to its outer edge, and the side each cell shares with it is as thick. */
+:is(.top-bar, .session) > .hang:is(.tl, .bl) { left: calc(0px - var(--b-panel, var(--panel))); }
+:is(.top-bar, .session) > .hang:is(.tr, .br) { right: calc(0px - var(--b-panel, var(--panel))); }
+.cell {
+  position: relative; flex: none; height: 28px; margin: 0; padding: 0 10px; display: inline-flex; align-items: center; gap: 7px;
+  white-space: nowrap; border: 2px solid var(--cell-line, var(--c-line)); border-radius: 0; background: var(--c-bg); color: var(--c-text);
+  font: var(--w-small) 11px/1 var(--md-ref-typeface-plain); letter-spacing: 0.12em; text-transform: uppercase;
+  outline: none; --md-icon-size: 16px; --md-focus-ring-shape: 0;
+  --cut: 6px; --cut-w: var(--b2, 2px); --cut-x: 6px; --cut-line: var(--cell-line, var(--c-line)); /* when cut (corner kit below) */
+}
+.cell + .cell { margin-left: -2px; }
+:is(.top-bar, .session) > .hang:is(.bl, .br) .cell { border-top-width: var(--panel); }
+:is(.top-bar, .session) > .hang:is(.tl, .tr) .cell { border-bottom-width: var(--panel); }
+.cell.tall { height: 32px; padding: 0 14px; font-size: 12px; }
+.cell.ic { padding: 0 6px; --md-icon-size: 18px; }
+button.cell { appearance: none; cursor: pointer; color: var(--c-btn); }
+.cell.on, .cell[aria-pressed="true"], .cell[aria-selected="true"] {
+  background: var(--c-frame); border-color: var(--c-frame); color: var(--c-on-frame); z-index: 1; --cut-line: var(--c-frame);
+  --md-ripple-hover-color: var(--c-on-frame); --md-ripple-pressed-color: var(--c-on-frame);
+}
+.meta {
+  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; color: var(--c-dim);
+  font: var(--w-small) 10.5px/1 var(--md-ref-typeface-plain); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.meta .slash { color: var(--c-frame-text); }
+.led { display: block; width: 8px; height: 8px; flex: none; background: var(--c-done); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-done) 40%, black); }
+
+/* ---------- corner cuts (Cassette's 45° chamfer) ----------
+   One corner per element is cut off at 45°, never more, so the cut reads as a mark rather than a shape:
+   - Plates (filled tiles, frames, popups): the bottom-right corner, like the filled buttons (Cassette cuts
+     its buttons there). It's the corner R3 leaves for children and actions, so a cut there points at them.
+     Not cut: frames with something attached at that corner (the day panel's muscles), the open step's
+     double-line slot frame (drawn with box-shadow rings, which can't follow a cut) and the logo tile beside
+     the title (it reads better as a plain square).
+   - Hung cell groups: the cell at the group's free end (away from the corner it's anchored to), on the side
+     away from the line it hangs on, so the cut never touches that line. Tabs hanging bottom-left: the last
+     tab's bottom-right; the palette / weekday cells resting top-right: the first cell's top-left; and so on.
+     Exception: the celebration message hanging from the day panel's bottom-left is cut bottom-left, on
+     the panel's own left edge line rather than at its free end.
+   - Step cards and their step-number block are both cut bottom-left, the block nested in the card's corner:
+     the block sits --avatar-gap in from the card's left and bottom edges, and the card's cut is sized so its
+     diagonal runs the same distance from the block's (see .step).
+   - Text fields, chips and segmented buttons stay square: inputs read as "type here", cuts as "press / look".
+     So do the boxes in an open card's body (the target readout and the sets).
+   How: --cut-poly is the corner's polygon. It reaches --cut-x past the other three edges (room for a focus
+   ring or a shadow) while the chamfer line itself stays exactly --cut in from the corner. The line along the
+   chamfer (::after) carries the border round it: a solid band in --cut-line, cut to shape by --cut-band, as
+   thick as the border (--cut-w measured square to the diagonal, so a band k = --cut-w × √2 deep along each
+   edge). It runs right into both straight borders, so the corner is mitred like a picture frame and there's
+   no notch at the joins. (A 45° gradient band was used first: Chromium draws hard gradient stops without
+   anti-aliasing, so the diagonal came out as a staircase that looked heavier or lighter than the border,
+   and the ::after square, only --cut wide, cut the band's ends short of the borders.) The band's outer edge
+   reaches 1px past the chamfer (the 1px in each --cut-band), so only the element's own clip shapes that edge.
+   When both edges sat on the same line, both were anti-aliased: the half-covered pixels along the cut were
+   faded twice, and the diagonal came out thinner and patchier than the straight borders. --cut-w is
+   --b2, the width the browser really draws a 2px border at (whole device pixels: 1.6px at 125% display
+   scaling), measured by app.js (syncBorderWidth); a plain 2px band was thicker than the borders it joins
+   at those scales and stood off their outer edge. Elements are cut
+   one of two ways:
+   - clipped (cells, tiles): clip-path on the element itself;
+   - plated (frames with cells hung outside them, which a clip would hide): the element's own border is
+     transparent (so the hung cells still land on it) and ::before paints the frame, background --cut-bg and
+     border --cut-line, as a plate behind the content, and only the plate is clipped.
+   Popups live in shadow DOM: menus and dialogs get the same cut through an adopted stylesheet (app.js
+   CUT_SHEETS). */
+:is(.top-bar, md-filled-card.week, #tabs > .cell:last-child) {
+  --cut-band: polygon(calc(100% - var(--cut) + 1px) 100%, 100% calc(100% - var(--cut) + 1px), 100% calc(100% - var(--cut) - (var(--cut-w) * 1.4142)), calc(100% - var(--cut) - (var(--cut-w) * 1.4142)) 100%);
+  --cut-poly: polygon(calc(0px - var(--cut-x, 0px)) calc(0px - var(--cut-x, 0px)), calc(100% + var(--cut-x, 0px)) calc(0px - var(--cut-x, 0px)),
+    calc(100% + var(--cut-x, 0px)) calc(100% - var(--cut) - var(--cut-x, 0px)), calc(100% - var(--cut) - var(--cut-x, 0px)) calc(100% + var(--cut-x, 0px)),
+    calc(0px - var(--cut-x, 0px)) calc(100% + var(--cut-x, 0px)));
+}
+:is(.top-bar, md-filled-card.week, #tabs > .cell:last-child)::after {
+  right: calc(0px - var(--cut-w)); bottom: calc(0px - var(--cut-w));
+}
+:is(.day-muscles > .cell:first-child, #slot-labels .hang.br > .cell:not([hidden]):not(.cell:not([hidden]) ~ *), #cele-msg .cell:first-child, .avatar, #steps > .step) {
+  --cut-band: polygon(calc(var(--cut) - 1px) 100%, 0 calc(100% - var(--cut) + 1px), 0 calc(100% - var(--cut) - (var(--cut-w) * 1.4142)), calc(var(--cut) + (var(--cut-w) * 1.4142)) 100%);
+  --cut-poly: polygon(calc(0px - var(--cut-x, 0px)) calc(0px - var(--cut-x, 0px)), calc(100% + var(--cut-x, 0px)) calc(0px - var(--cut-x, 0px)),
+    calc(100% + var(--cut-x, 0px)) calc(100% + var(--cut-x, 0px)), calc(var(--cut) + var(--cut-x, 0px)) calc(100% + var(--cut-x, 0px)),
+    calc(0px - var(--cut-x, 0px)) calc(100% - var(--cut) - var(--cut-x, 0px)));
+}
+:is(.day-muscles > .cell:first-child, #slot-labels .hang.br > .cell:not([hidden]):not(.cell:not([hidden]) ~ *), #cele-msg .cell:first-child, .avatar)::after {
+  left: calc(0px - var(--cut-w)); bottom: calc(0px - var(--cut-w));
+}
+:is(.day-strip > .cell:first-child) {
+  --cut-band: polygon(calc(var(--cut) - 1px) 0, 0 calc(var(--cut) - 1px), 0 calc(var(--cut) + (var(--cut-w) * 1.4142)), calc(var(--cut) + (var(--cut-w) * 1.4142)) 0);
+  --cut-poly: polygon(calc(var(--cut) + var(--cut-x, 0px)) calc(0px - var(--cut-x, 0px)), calc(100% + var(--cut-x, 0px)) calc(0px - var(--cut-x, 0px)),
+    calc(100% + var(--cut-x, 0px)) calc(100% + var(--cut-x, 0px)), calc(0px - var(--cut-x, 0px)) calc(100% + var(--cut-x, 0px)),
+    calc(0px - var(--cut-x, 0px)) calc(var(--cut) + var(--cut-x, 0px)));
+}
+:is(.day-strip > .cell:first-child)::after { left: calc(0px - var(--cut-w)); top: calc(0px - var(--cut-w)); }
+:is(#slot-labels .hang.tl > .cell:not([hidden]):not(:has(~ .cell:not([hidden])))) {
+  --cut-band: polygon(calc(100% - var(--cut) + 1px) 0, 100% calc(var(--cut) - 1px), 100% calc(var(--cut) + (var(--cut-w) * 1.4142)), calc(100% - var(--cut) - (var(--cut-w) * 1.4142)) 0);
+  --cut-poly: polygon(calc(0px - var(--cut-x, 0px)) calc(0px - var(--cut-x, 0px)), calc(100% - var(--cut) - var(--cut-x, 0px)) calc(0px - var(--cut-x, 0px)),
+    calc(100% + var(--cut-x, 0px)) calc(var(--cut) + var(--cut-x, 0px)), calc(100% + var(--cut-x, 0px)) calc(100% + var(--cut-x, 0px)),
+    calc(0px - var(--cut-x, 0px)) calc(100% + var(--cut-x, 0px)));
+}
+:is(#slot-labels .hang.tl > .cell:not([hidden]):not(:has(~ .cell:not([hidden]))))::after { right: calc(0px - var(--cut-w)); top: calc(0px - var(--cut-w)); }
+/* the line along the chamfer (every cut element) */
+:is(.top-bar, .avatar, md-filled-card.week, #tabs > .cell:last-child, #cele-msg .cell:first-child, #steps > .step,
+    .day-muscles > .cell:first-child, #slot-labels .hang.br > .cell:not([hidden]):not(.cell:not([hidden]) ~ *),
+    .day-strip > .cell:first-child, #slot-labels .hang.tl > .cell:not([hidden]):not(:has(~ .cell:not([hidden]))))::after {
+  --cut-k: calc(var(--cut-w, 0px) * 1.4142); /* the band's depth along an edge: --cut-w square to the 45° line */
+  content: ''; position: absolute; width: calc(var(--cut) + var(--cut-k) + 1px); height: calc(var(--cut) + var(--cut-k) + 1px);
+  z-index: 1; pointer-events: none; background: var(--cut-line, transparent); clip-path: var(--cut-band);
+}
+/* clipped */
+:is(.avatar, #steps > .step, #tabs > .cell:last-child, #cele-msg .cell:first-child,
+    .day-muscles > .cell:first-child, #slot-labels .hang.br > .cell:not([hidden]):not(.cell:not([hidden]) ~ *),
+    .day-strip > .cell:first-child, #slot-labels .hang.tl > .cell:not([hidden]):not(:has(~ .cell:not([hidden])))) {
+  clip-path: var(--cut-poly);
+}
+/* Step cards: the frame is an inset outline, not a border, so the chamfer line sits in the box's own corner.
+   The open card is clipped square by layoutTread (inline clip-path) and framed by the slot, so it has no line. */
+#steps > .step::after { left: 0; bottom: 0; }
+#steps > .step:is(.open, .parked)::after { display: none; }
+/* plated */
+:is(.top-bar, md-filled-card.week) { isolation: isolate; border-color: transparent; background: none; }
+:is(.top-bar, md-filled-card.week)::before {
+  content: ''; position: absolute; inset: calc(0px - var(--cut-w)); z-index: -1; pointer-events: none;
+  background: var(--cut-bg); border: var(--panel) solid var(--cut-line); /* not --cut-w: a measured width can be rounded down once more */ clip-path: var(--cut-poly);
+}
+
+/* ---------- header "B · hung tabs": the window holds the brand and the settings gear ----------
+   Subtitle = unboxed meta above the top-left; the gear sits inside at the right end, centred on the brand line and clear
+   of the cut corner; the tabs hang from the bottom-left (the margins leave room for both). */
+.top-bar {
+  position: relative; margin: 30px 0 56px; padding: 14px 16px; /* 56px: room for the hung tabs + clear air before the day panel */
+  border: var(--panel) solid; /* plated, cut bottom-right (corner cuts) */
+  --cut: 14px; --cut-w: var(--b-panel, var(--panel)); --cut-bg: var(--md-sys-color-surface-container-low); --cut-line: var(--c-line);
+  --brand-size: clamp(28px, 4.5vw, 44px);
+}
+/* Brand: icon tile and title share one size (--brand-size) that scales with the window. */
+.brand-line { display: flex; align-items: center; gap: calc(var(--brand-size) * 0.32); min-width: 0; }
+.top-bar .logo {
+  position: relative; width: var(--brand-size); height: var(--brand-size); flex: none; display: grid; place-items: center;
+  background: var(--c-frame); color: var(--c-on-frame);
+  --md-icon-size: calc(var(--brand-size) * 0.6);
+}
+.brand-title {
+  margin: 0; font-family: var(--md-ref-typeface-brand); font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase;
+  font-size: calc(var(--brand-size) * 0.8); line-height: var(--brand-size); /* lettering fills the icon tile height */
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.brand-sub { position: absolute; left: 0; bottom: calc(100% + 10px); margin: 0; }
+#app-actions { margin-left: auto; flex: none; display: flex; }
+.settings-btn { width: 40px; height: 40px; padding: 0; justify-content: center; --md-icon-size: 24px; }
+/* settings gear: one quick turn when the settings open, the same turn back when they close. The dialog's own gear turns along,
+   as it covers the header's on a phone. */
+.settings-btn md-icon { transition: rotate 550ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.settings-btn.turned md-icon { rotate: 360deg; }
+.settings-dialog > md-icon[slot="icon"] { animation: gear-turn 550ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes gear-turn { from { rotate: 0deg; } to { rotate: 360deg; } }
+#tabs .tab-count { font: 400 14px/1 var(--md-ref-typeface-brand); letter-spacing: 0.04em; }
+#tabs .tab-count:empty { display: none; }
+
+/* ---------- day panel ----------
+   One datum inside: the session's name, with its date beside it. Top-right: the weekday strip; bottom-right: the muscles
+   it trains, hanging (margin-bottom leaves room). Under the name: a quiet gauge. */
+.session {
+  position: relative; margin: 0 0 34px; padding: 12px 6px 14px 16px;
+  --md-filled-card-container-color: var(--md-sys-color-surface-container); border: var(--panel) solid var(--c-line);
+}
+.day-row { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.day-name {
+  flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 14px; color: var(--c-text);
+  font: 400 28px/1 var(--md-ref-typeface-brand); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+}
+.day-date .led { background: var(--c-frame); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-frame) 40%, black); }
+.day-date.today { color: var(--c-frame-text); }
+.day-icons { display: flex; align-items: center; flex: none; }
+/* Weekday strip: the day on screen is filled; today has a bar along its bottom edge; finished days are in the done colour
+   (their names say all of it for screen readers). */
+.day-cell { padding: 0 9px; }
+.day-cell.done { color: var(--c-done); }
+.day-cell[aria-pressed="true"] { color: var(--c-on-frame); }
+.day-cell.today::before { content: ''; position: absolute; left: 5px; right: 5px; bottom: 2px; height: 3px; background: var(--c-frame); }
+.day-cell.today[aria-pressed="true"]::before { background: var(--c-on-frame); }
+.day-muscles .cell { color: var(--c-text); }
+/* Gauge: done = frame colour, remaining = square dots (dimmer, scrolling: see squareDots). */
+.gauge { display: flex; align-items: center; gap: 14px; margin: 10px 10px 0 0; }
+.gauge md-linear-progress {
+  --md-linear-progress-track-height: 4px; --md-linear-progress-active-indicator-height: 4px; --md-linear-progress-track-shape: 0;
+  --md-linear-progress-active-indicator-color: var(--c-frame); --md-linear-progress-track-color: var(--c-line-2);
+}
+.gauge md-linear-progress { flex: 1; min-width: 0; }
+.gauge-text { font: var(--w-small) 10.5px/1 var(--md-ref-typeface-plain); letter-spacing: 0.14em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; }
+.gauge-text b { font: 400 15px/1 var(--md-ref-typeface-brand); letter-spacing: 0.04em; color: var(--md-sys-color-on-surface); }
+.push { margin-left: auto; }
+.menu-anchor { position: relative; display: inline-flex; }
+.storage-msg { display: flex; gap: 8px; align-items: center; margin-top: 8px; color: var(--c-warn); --md-icon-size: 18px; }
+
+/* ---------- steps ---------- */
+/* Steps are labs md-elevated-card, flat and square (Cassette "cells"): a 2px divider-colour frame
+   (outline, so it paints over the card's own background). */
+.step {
+  --card-bg: var(--md-sys-color-surface-container-low);
+  --md-elevated-card-container-color: var(--card-bg);
+  --md-elevated-card-container-elevation: 0;
+  outline: 2px solid var(--c-line-2); outline-offset: -2px;
+  /* Corner cut, bottom-left, nested round the step-number block's own cut: the block's outer edge is
+     --avatar-gap (12px header padding + 3px inside its 48px wrap) from the card's left and bottom edges (a
+     collapsed card is its 72px header, the 42px block centred in it). Two 45° lines that far apart on both
+     axes are 2 × gap / √2 apart; to stand off by the gap itself, the card's cut is the block's plus
+     gap × (2 − √2). */
+  --avatar-cut: 8px; --avatar-gap: 15px;
+  --cut: calc(var(--avatar-cut) + var(--avatar-gap) * 0.5858); --cut-w: var(--b2, 2px); --cut-line: var(--c-line-2);
+}
+.step[data-status="active"]  { --card-bg: var(--md-sys-color-surface-container); }
+#steps > .step.open, #steps > .step.parked { outline-color: transparent; } /* the slot's double frame is the open (or parked) card's border */
+.step-head { display: flex; align-items: center; gap: 12px; padding: 12px 4px 12px 12px; min-height: 72px; }
+.avatar-wrap { position: relative; width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
+/* Step-number block (Cassette): two digits; the bar on its bottom edge = share of sets ticked. */
+.avatar {
+  position: relative; width: 42px; height: 42px; display: grid; place-items: center; flex: none;
+  border: 2px solid var(--c-line-2); color: var(--c-dim); font: 400 20px/1 var(--md-ref-typeface-brand);
+  --cut: var(--avatar-cut); --cut-w: var(--b2, 2px); --cut-line: var(--c-line-2); /* clipped bottom-left, nested in the card's cut (.step); the line follows the border colour */
+  transition: background-color var(--x-dur-medium) var(--x-ease), color var(--x-dur-medium) var(--x-ease);
+}
+.avatar-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; }
+.avatar-prog i { display: block; height: 100%; width: 0; background: var(--c-frame); transition: width var(--x-dur-medium) var(--x-ease); }
+.step[data-status="active"]  .avatar { background: var(--c-frame); border-color: var(--c-frame); color: var(--c-on-frame); --cut-line: var(--c-frame); }
+.step[data-status="active"]  .avatar-prog i { background: var(--c-on-frame); }
+.step[data-status="done"]    .avatar { border-color: var(--c-done); color: var(--c-done); --cut-line: var(--c-done); }
+.step[data-status="done"]    .avatar-prog,
+.step-titles { flex: 1; min-width: 0; }
+.step-titles .overline { color: var(--md-sys-color-on-surface-variant); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.step md-checkbox { margin: 0 4px; }
+.example-btn { flex: none; margin: -4px 0; --md-icon-button-icon-color: var(--c-btn); }
+.step:not(.open) .example-btn { display: none; } /* the open card only: collapsed headers need the room */
+
+/* Status chips: non-interactive labels. Material Web chips are all interactive (and labs badge is a
+   count dot), so these stay custom. Cassette style: an LED "beacon" square + uppercase label. The LED
+   colour always comes with the text label (accessibility rule). */
+.chip {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px 0 4px; white-space: nowrap;
+  color: var(--md-sys-color-on-surface-variant); --md-icon-size: 18px;
+}
+.status-chip { gap: 8px; text-transform: uppercase; letter-spacing: 0.08em; }
+.status-chip md-icon { display: none; }
+.status-chip::before {
+  content: ''; width: 10px; height: 10px; flex: none; background: var(--c-off);
+  border: 2px solid var(--c-off-line); outline: 1px solid var(--c-line-2); outline-offset: 1px;
+}
+.step[data-status="active"]  .status-chip { color: var(--c-frame-text); }
+.step[data-status="active"]  .status-chip::before { background: var(--c-frame); border-color: color-mix(in srgb, var(--c-frame) 40%, black); }
+.step[data-status="done"]    .status-chip::before { background: var(--c-done); border-color: color-mix(in srgb, var(--c-done) 40%, black); }
+.body { padding: 0 16px 16px 72px; }
+/* Target readout: what each set asks for. Square, like everything inside an open card. */
+.target {
+  display: flex; flex-wrap: wrap; gap: 10px 36px; margin: 0; padding: 12px 16px;
+  background: var(--c-lowest); border: 2px solid var(--c-line);
+}
+.target dt { color: var(--c-dim); font-size: 11px; line-height: 16px; letter-spacing: 0.1em; text-transform: uppercase; }
+.target dd { margin: 0; color: var(--c-text); font: 400 26px/32px var(--md-ref-typeface-brand); letter-spacing: 0.04em; white-space: nowrap; }
+.cue { margin-top: 12px; padding: 8px 14px 8px 12px; border-left: 4px solid var(--c-line-2); background: var(--c-high); color: var(--c-dim); }
+/* Weight: the whole row is the field's label. Dim while it only repeats the time before, full once it's this day's. */
+.weight { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 6px 6px 6px 12px; border: 2px solid var(--c-line); background: var(--c-panel); cursor: text; }
+.weight-text { display: grid; min-width: 0; }
+.weight .k { color: var(--c-dim); font-size: 11px; line-height: 16px; letter-spacing: 0.1em; text-transform: uppercase; }
+.weight .k span { color: var(--c-frame-text); }
+.weight .past { color: var(--c-dim); font-size: 12px; line-height: 18px; } .weight .past:empty { display: none; }
+.weight-box { flex: none; display: flex; align-items: baseline; gap: 6px; padding: 4px 10px; background: var(--c-lowest); border: 2px solid var(--c-line-2); }
+.weight:focus-within .weight-box { border-color: var(--c-btn); }
+.weight input { width: 4.2em; padding: 0; border: 0; outline: 0; background: none; color: var(--c-text); text-align: right; font: 400 22px/28px var(--md-ref-typeface-brand); letter-spacing: 0.04em; caret-color: var(--c-btn); }
+.weight input::placeholder, .weight input.carried { color: var(--c-dim); opacity: 1; }
+.weight input::selection { background: var(--c-btn); color: var(--c-on-btn); }
+.weight .unit { color: var(--c-dim); }
+.part-name + .weight { margin-top: 6px; } .part-name + .weight + .sets { margin-top: 8px; }
+/* Sets: one box each, the whole box is the checkbox's label. Ticked = the done colour. */
+.part-name { margin: 14px 0 0; color: var(--c-dim); font-size: 12px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; }
+.sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; margin-top: 12px; }
+.part-name + .sets { margin-top: 6px; }
+.set {
+  display: flex; align-items: center; gap: 4px; min-height: 60px; padding: 4px 8px 4px 0; cursor: pointer;
+  border: 2px solid var(--c-line); background: var(--c-panel);
+}
+.set:hover { background: var(--c-high); }
+.set.on { border-color: var(--c-done); }
+.set .k { display: block; color: var(--c-dim); font-size: 11px; line-height: 16px; letter-spacing: 0.1em; text-transform: uppercase; }
+.set .v { display: block; color: var(--c-text); font: 400 18px/22px var(--md-ref-typeface-brand); letter-spacing: 0.04em; white-space: nowrap; }
+.set.on .k, .set.on .v { color: var(--c-done); }
+.step md-checkbox { --md-checkbox-selected-container-color: var(--c-done); --md-checkbox-selected-hover-container-color: var(--c-done);
+  --md-checkbox-selected-focus-container-color: var(--c-done); --md-checkbox-selected-pressed-container-color: var(--c-done); }
+
+
+/* ---------- text weight ---------- */
+/* everything in the brand face */
+:where(.brand-title, .tab-count, .day-name, .gauge-text b, .step .avatar, .target dd, .weight input, .set .v, .head-result, #rest-card h2, .week h2, .week-day .when, .week-day .what,
+  .example-dialog h2, .weight-cells b, .finding h4, .slot-value, .mini-name, .mini-count, md-dialog [slot="headline"]) { -webkit-text-stroke: var(--stroke) currentColor; }
+/* small labels in the plain face */
+:is(.target dt, .weight .k, .weight .past, .weight .unit, .part-name, .set .k, .week-day .muscles, .week-day .count, .rules dt, .weight-cells span, .finding .refs, .dialog-title) { font-weight: var(--w-small); }
+
+/* ---------- rest card ----------
+   Rest days have no tread: one panel in the stage's centre, in the slot's double frame. */
+#rest-card {
+  position: absolute; left: 24px; right: 24px; top: 50%; transform: translateY(-50%); z-index: 1;
+  display: grid; justify-items: start; gap: 12px; padding: 24px; background: var(--c-group);
+  box-shadow: 0 0 0 3px var(--c-frame), 0 0 0 6px var(--c-bg), 0 0 0 7px var(--c-frame);
+}
+#rest-card h2 { font: 400 28px/32px var(--md-ref-typeface-brand); letter-spacing: 0.04em; text-transform: uppercase; }
+#rest-card p { color: var(--c-dim); }
+
+/* ---------- week ---------- */
+.week { /* plated with a cut bottom-right (corner cuts) */
+  position: relative; --md-filled-card-container-color: transparent; padding: 20px 16px 16px; border: var(--panel) solid;
+  --cut: 14px; --cut-w: var(--b-panel, var(--panel)); --cut-bg: var(--md-sys-color-surface-container); --cut-line: var(--c-line);
+}
+.week h2 { margin: 0 0 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.week-list { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 4px; }
+.week-day {
+  appearance: none; position: relative; width: 100%; display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 6px 14px 6px 6px;
+  border: 2px solid var(--c-line-2); border-radius: 0; background: var(--c-panel); color: var(--c-text); font: inherit; text-align: left; cursor: pointer;
+  outline: none; --md-focus-ring-shape: 0;
+}
+.week-day .when {
+  flex: none; width: 76px; align-self: stretch; display: grid; place-items: center; border: 2px solid var(--c-line-2); color: var(--c-dim);
+  font: 400 15px/1 var(--md-ref-typeface-brand); letter-spacing: 0.04em; text-transform: uppercase;
+}
+.week-day.today .when { background: var(--c-frame); border-color: var(--c-frame); color: var(--c-on-frame); }
+.week-day .what { flex: none; font: 400 18px/22px var(--md-ref-typeface-brand); letter-spacing: 0.04em; text-transform: uppercase; }
+.week-day .muscles { flex: 1; min-width: 0; color: var(--c-dim); font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.week-day .count { flex: none; margin-left: auto; }
+.week-day[data-state="done"] .count { color: var(--c-done); }
+.week-day[data-state="part"] .count { color: var(--c-frame-text); }
+.rules { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 10px 18px; }
+.rules dt { color: var(--c-frame-text); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+.rules dd { margin: 0; color: var(--c-text); max-width: 68ch; }
+
+/* ---------- dialogs ---------- */
+.dialog-content { display: grid; gap: 16px; }
+.dialog-title { margin: 8px 0 -6px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--c-frame-text); }
+.dialog-title:first-child { margin-top: 0; }
+/* Settings: the theme cells, the screen effects, then one full-width button per page it opens. */
+.settings-dialog { width: min(420px, calc(100vw - 32px)); max-height: min(720px, calc(100% - 48px)); } /* taller than Material's 560px, so it rarely scrolls */
+.settings-row {
+  appearance: none; position: relative; width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 8px 12px;
+  border: 2px solid var(--c-line-2); border-radius: 0; background: var(--c-panel); color: var(--c-text); font: inherit; text-align: left; cursor: pointer;
+  outline: none; --md-focus-ring-shape: 0; --md-icon-size: 20px;
+}
+.settings-row + .settings-row { margin-top: -10px; }
+.settings-row > span { flex: 1; min-width: 0; }
+.settings-row > md-icon { flex: none; color: var(--c-btn); }
+/* Example: a small tube TV (tv.js draws its picture). Cabinet, bezel, then a front panel with speaker, lamp and push keys. */
+.example-dialog { width: min(560px, calc(100vw - 32px)); max-width: none; max-height: calc(100% - 32px); }
+.example-dialog h2 { margin: 16px 0 4px; font: 400 22px/28px var(--md-ref-typeface-brand); letter-spacing: 0.04em; text-transform: uppercase; color: var(--c-text); }
+.example-dialog p { margin: 0; } .example-dialog p b { font-weight: 700; color: var(--c-frame-text); }
+.tv { max-width: max(230px, calc((100vh - 360px) * 1.25)); margin: 0 auto; /* on a low screen the TV shrinks, so its keys stay in view */
+  padding: 14px 14px 0; background: var(--c-highest); border: 2px solid var(--c-line);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--c-text) 12%, transparent), inset 0 -4px 0 rgb(0 0 0 / .3); }
+.tv-bezel { padding: 10px; border-radius: 20px; background: var(--c-lowest); box-shadow: inset 0 3px 8px rgb(0 0 0 / .8), 0 1px 0 color-mix(in srgb, var(--c-text) 16%, transparent); }
+.tv-glass { aspect-ratio: 5 / 4; border-radius: 12px; overflow: hidden; background: #050504; }
+.tv-glass canvas { display: block; width: 100%; height: 100%; }
+.tv-panel { display: flex; align-items: center; gap: 14px; height: 88px; padding: 0 4px; }
+.tv-speaker { flex: 1; height: 44px; min-width: 0; color: var(--c-lowest); /* app.js draws its slots in this color */ }
+.tv-lamp { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c-frame); box-shadow: 0 0 0 2px var(--c-lowest), 0 0 10px 2px color-mix(in srgb, var(--c-frame) 60%, transparent); }
+.tv-lamp.off { background: var(--c-off); box-shadow: 0 0 0 2px var(--c-lowest); }
+.tv-keys { flex: none; display: flex; gap: 4px; padding: 5px; background: var(--c-lowest); box-shadow: inset 0 2px 4px rgb(0 0 0 / .8), 0 1px 0 color-mix(in srgb, var(--c-text) 14%, transparent); }
+/* The keys travel down when pressed; Pause stays in while paused. */
+.tv-key { --key: var(--c-btn); appearance: none; width: 60px; height: 54px; padding: 0 0 6px; border: 0; display: grid; place-items: center; cursor: pointer; touch-action: manipulation;
+  color: var(--c-on-btn); background: var(--key); box-shadow: inset 0 2px 0 color-mix(in srgb, var(--key) 70%, var(--c-text)), inset 0 -8px 0 color-mix(in srgb, var(--key) 55%, black); }
+.tv-key.power-key { --key: var(--c-line); color: var(--c-text); }
+.tv-key:is(:active, .in) { transform: translateY(3px); padding-bottom: 0; box-shadow: inset 0 3px 5px rgb(0 0 0 / .55), inset 0 -2px 0 rgb(0 0 0 / .4); }
+.tv-key:focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; z-index: 1; }
+.tv-key svg { width: 26px; height: 26px; fill: currentColor; } .tv-key svg.power { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: square; }
+@media (max-width: 600px) { .example-dialog [slot="content"] { padding: 12px 12px 20px; } .tv { padding: 10px 10px 0; } .tv-panel { gap: 10px; } }
+/* Weight log: the settings row with the unit beside it; then a block per exercise, a cell per date, the newest marked. */
+.weight-row { display: flex; gap: 8px; align-items: stretch; } .weight-row .settings-row { flex: 1; min-width: 0; } .weight-row .cell { height: auto; min-height: 40px; }
+.weight-cells { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.weight-cells li { display: grid; padding: 4px 10px; border: 2px solid var(--c-line-2); background: var(--c-lowest); }
+.weight-cells span { color: var(--c-dim); font-size: 11px; line-height: 16px; } .weight-cells b { font: 400 18px/24px var(--md-ref-typeface-brand); letter-spacing: 0.04em; white-space: nowrap; }
+.finding > .weight-cells li:first-child { border-color: var(--c-frame); }
+.weight-dialog summary { width: max-content; padding: 6px 0; color: var(--c-btn); cursor: pointer; } .weight-dialog summary:focus-visible { outline: 2px solid var(--c-btn); outline-offset: 2px; }
+/* Research: one block per finding (what it shows, what the plan does, its sources), then the full source list. */
+.research-dialog { width: min(720px, calc(100vw - 32px)); max-width: none; }
+.research-dialog a { color: var(--c-btn); text-underline-offset: 3px; }
+.research-dialog a:focus-visible { outline: 2px solid var(--c-btn); outline-offset: 2px; }
+.finding { display: grid; gap: 6px; padding: 12px 14px; border: 2px solid var(--c-line-2); background: var(--c-panel); color: var(--c-text); }
+.finding h4 { margin: 0; font: 400 18px/22px var(--md-ref-typeface-brand); letter-spacing: 0.04em; text-transform: uppercase; }
+.finding .in-plan b { font-weight: 700; color: var(--c-frame-text); }
+.finding .refs { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; }
+.sources { padding-left: 28px; overflow-wrap: anywhere; }
+.quiet { color: var(--c-dim); }
+.help-list { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+kbd {
+  font: inherit; font-size: 0.9em; padding: 0 6px;
+  border: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface-container-highest);
+}
+md-menu-item { min-width: 200px; }
+
+/* ---------- snackbar (not in Material Web; custom per M3 spec, with md-elevation) ---------- */
+.snackbar {
+  position: fixed; left: 50%; bottom: calc(24px + var(--safe-b)); transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+  min-height: 48px; display: flex; align-items: center; padding: 14px 16px; max-width: min(560px, calc(100vw - 32px));
+  background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface);
+  outline: 2px solid var(--c-frame); outline-offset: 2px; --md-elevation-level: 3;
+  transition: opacity var(--x-dur-short) var(--x-ease), transform var(--x-dur-medium) var(--x-ease-decel); z-index: 10;
+}
+.snackbar.show { opacity: 1; transform: translate(-50%, 0); }
+/* Celebration message: a filled cell hanging from the day panel's bottom-left edge (.hang.bl in
+   #day-panel; its top border lands on the panel's bottom line). The group clips at that line, so the cell slides
+   down out from behind it (the slot labels' drop: 584ms emphasized decelerate) and back up behind it (their
+   exit curve, a bit longer). Phones drop "Workout" so it clears the muscle cells hanging bottom-right. */
+#cele-msg { overflow: clip; pointer-events: none; }
+#cele-msg .cele-cells { display: flex; transform: translateY(-100%); visibility: hidden; transition: transform 320ms cubic-bezier(0.4, 0, 1, 1), visibility 0s 320ms; } /* hidden once up: on a scaled display a hairline would show below the panel's line */
+#cele-msg.show .cele-cells { transform: none; visibility: visible; transition: transform var(--x-lens, 584ms) cubic-bezier(0.2, 0, 0, 1); }
+#cele-msg .cell { --cell-line: var(--c-frame); }
+#cele-msg .cele-short { display: none; }
+/* Crowded (the muscle cells would overlap the message): they retract behind the panel's line meanwhile. */
+#day-panel.cele-clip .day-muscles { overflow: clip; }
+#day-panel.cele-clip .day-muscles > * { transition: transform var(--x-lens, 584ms) cubic-bezier(0.2, 0, 0, 1); }
+#day-panel.cele-crowded .day-muscles > * { transform: translateY(-100%); transition: transform 320ms cubic-bezier(0.4, 0, 1, 1); }
+@media (max-width: 600px) { #cele-msg .cele-long { display: none; } #cele-msg .cele-short { display: inline; } }
+
+/* ---------- Rolodex "tank tread": one open step at the center, the rest linked and receding ----------
+   Not a Material Web component: custom motion layered on md-elevated-card. layoutTread() (app.js)
+   positions every card absolutely with translate3d + rotateX (origin = top edge) so each collapsed
+   card hangs off the edge of its neighbour, and sets perspective-origin to the open card's centre
+   (single-point perspective). A short perspective distance exaggerates the recession. */
+#steps {
+  position: absolute; top: 0; left: 16px; right: 16px; perspective: 520px;
+  height: 100%;
+  z-index: 1; /* above #focus-frame: perspective makes #steps its own stacking context, so the open
+                 card's z-index can't lift it over a sibling. The frame must paint underneath. */
+}
+/* Fixed centre slot for the open step: it never moves, it only resizes (top + height animate together,
+   so it stays centred). It's decoration only (frame, shadow, background); the open card stays in #steps
+   and is positioned/clipped over it in sync (see layoutTread). */
+#focus-frame {
+  position: absolute; left: 16px; right: 16px; top: 50%; height: 0; z-index: 0; pointer-events: none; /* under #steps (z 1) */
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container); /* = the open card's colour, shows if the card is shorter mid-resize */
+  /* Exterior double-line frame: bold line, gap, fine line, drawn as stacked outer rings so it follows
+     the corners and sits outside the content. --frame-color = the palette's frame colour (Cassette window). */
+  --frame-color: var(--c-frame);
+  --frame-bold: 3px; --frame-gap: 3px; --frame-fine: 1px;
+  box-shadow:
+    0 0 0 var(--frame-bold) var(--frame-color),
+    0 0 0 calc(var(--frame-bold) + var(--frame-gap)) var(--md-sys-color-background),
+    0 0 0 calc(var(--frame-bold) + var(--frame-gap) + var(--frame-fine)) var(--frame-color),
+    0 4px 14px 4px rgb(0 0 0 / .45); /* elevation, outside the frame */
+}
+#tread-stage.tread-ready #focus-frame { transition: top var(--x-flip) var(--x-ease), height var(--x-flip) var(--x-ease); }
+#steps > .step {
+  position: absolute; top: 0; left: 0; right: 0; margin: 0;
+  transform-origin: 50% 0;
+  backface-visibility: hidden;
+  /* depth shading: links further round the tread get darker */
+  /* depth shading (darker further round the tread): set inline by layoutTread() as a plain filter */
+}
+#tread-stage.tread-ready #steps > .step {
+  transition: transform var(--x-flip) var(--x-ease), filter var(--x-flip) var(--x-ease), clip-path var(--x-flip) var(--x-ease);
+}
+/* The open card sits over the slot: same colour as the slot, no own shadow (the slot has it), no depth shading. */
+/* (The open card keeps its own colour; no custom properties are toggled on open, which would force a
+   style recalc of everything inside the card.) */
+
+/* tread input feedback: touch drag moves #steps via `translate` (set inline); on release it springs back.
+   Turning past either end plays a short bump. */
+#steps.tread-release { transition: translate 160ms var(--x-ease-decel); }
+#steps.bump-next { animation: tread-bump-next 160ms var(--x-ease); }
+#steps.bump-prev { animation: tread-bump-prev 160ms var(--x-ease); }
+@keyframes tread-bump-next { 40% { translate: 0 -12px; } }
+@keyframes tread-bump-prev { 40% { translate: 0 12px; } }
+/* Celebration (app.js startCelebration): run = the focus frame hops down the steps (fast 240ms flips,
+   < CELE.runStepMs) while the slot slides to the bottom; unroll (retract + feed) = driven frame by frame
+   in JS (no transition) while the frame fades; settle = the sheet slides to the final list (= CELE.settleMs), then
+   tread-lock bounces it into place (= CELE.lockMs); then the headers light up like bulbs (.lit = the
+   collapsed header's hover overlay). The slot label cells stay hidden throughout. */
+#tread-stage.cele #slot-labels { visibility: hidden; }
+#tread-stage.tread-ready.cele-run #steps > .step {
+  transition: transform 240ms var(--x-ease), filter 240ms var(--x-ease), clip-path 240ms var(--x-ease);
+}
+#tread-stage.tread-ready.cele-run #focus-frame { transition: top 240ms var(--x-ease), height 240ms var(--x-ease); }
+#tread-stage.tread-ready.cele-unroll #focus-frame { opacity: 0; transition: opacity 300ms ease-out; }
+#tread-stage.tread-ready.cele-settle #steps > .step {
+  transition: transform 480ms var(--x-ease), filter 480ms var(--x-ease);
+}
+#steps.cele-lock { animation: tread-lock 400ms ease-in-out; }
+@keyframes tread-lock { 0% { translate: 0 0; } 28% { translate: 0 7px; } 55% { translate: 0 -3px; } 78% { translate: 0 1px; } 100% { translate: 0 0; } }
+
+/* open/close is instant (the tread motion is the animation); the opened content racks into focus */
+.step.open { max-height: var(--stage-h, none); }
+.body-clip { display: none; } /* (keeping collapsed bodies laid out was measured slower overall) */
+.step.open .body-clip { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+/* Incoming step during the fade-out: its content is laid out off to the side, invisible, so the switch
+   reuses that layout instead of building it in the switch frame (see flipTo). */
+.step.prelayout:not(.open) .body-clip {
+  display: flex; flex-direction: column; position: absolute; top: 0; left: 0; right: 0;
+  max-height: var(--stage-h, none); opacity: 0; z-index: -1;
+  /* opacity, not visibility: visibility is inherited, so revealing it at the switch would restyle every
+     element in the step (the cost this is here to avoid) */
+}
+.step.open .body-clip > .body {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; /* tall steps scroll inside the card */
+  scrollbar-width: thin; scrollbar-color: var(--md-sys-color-outline-variant) transparent;
+}
+/* Step switch transition (the class names keep an older "lens" name): the panel in the slot
+   fades out (lens-out, --x-lens-out), the tread switches, and the new panel's content fades in (lens-in,
+   --x-lens) while the slot resizes. Applied to the head and body so the slot frame/background stay put. */
+#steps > .step.open.lens-in > .step-head,
+#steps > .step.open.lens-in > .body-clip {
+  animation: content-fade-in var(--x-lens, 584ms) cubic-bezier(0.2, 0, 0, 1) both;
+  will-change: opacity;
+}
+#steps > .step.open.lens-out > .step-head,
+#steps > .step.open.lens-out > .body-clip {
+  animation: content-fade-out var(--x-lens-out, 216ms) cubic-bezier(0.4, 0, 1, 1) forwards;
+  will-change: opacity;
+}
+@keyframes content-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes content-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #steps > .step.open.lens-in > .step-head,
+  #steps > .step.open.lens-in > .body-clip { animation: lens-fade 110ms linear both; }
+  #steps > .step.open.lens-out > .step-head,
+  #steps > .step.open.lens-out > .body-clip { animation: none; }
+  @keyframes lens-fade { from { opacity: 0; } }
+}
+.step:not(.open) .body { padding-bottom: 0; }
+
+/* collapsed header = a button that flips to the step */
+.step-head { border-radius: inherit; position: relative; flex-shrink: 0; } /* never squeezed by the capped open card: its body scrolls instead */
+.step-head.flippable { cursor: pointer; }
+.step-head.flippable:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+.step-head.lit, .step-head.lit.flippable:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface) 16%, transparent); } /* celebration bulb: the hover overlay, doubled so it reads as a light */
+/* The keyboard button is the title block (.step-titles); the ring is drawn around the whole header. */
+.step-titles:focus-visible { outline: none; }
+.step-head:has(> .step-titles:focus-visible) { outline: 2px solid var(--md-sys-color-secondary); outline-offset: -2px; }
+.head-result { color: var(--md-sys-color-on-surface); font-variant-numeric: tabular-nums; white-space: nowrap; font-family: var(--md-ref-typeface-brand); font-size: 18px; }
+.head-result:empty { display: none; }
+/* Dot leader on collapsed headers: TITLE ........ 2/3 */
+.head-leader { display: none; }
+.step:not(.open) .head-leader:has(+ .head-result:not(:empty)) {
+  display: block; flex: 1 1 24px; min-width: 16px; align-self: center; margin-top: 14px;
+  border-bottom: 2px dotted var(--c-line); opacity: 0.7;
+}
+.step:not(.open) .step-head:has(.head-result:not(:empty)) > .step-titles { flex: 0 1 auto; }
+.step-titles h2 { text-transform: uppercase; letter-spacing: 0.04em; }
+.step-titles .overline { text-transform: uppercase; letter-spacing: 0.12em; }
+
+/* ---------- Cassette details on Material Web components ---------- */
+/* Buttons: uppercase labels; filled buttons get the cut bottom-right corner (the original of the corner
+   cuts above; written out here since a button has no border to carry round the cut). The clip extends 6px
+   past the other three edges so md-focus-ring (drawn outside the button) stays visible there. */
+md-filled-button, md-filled-tonal-button, md-text-button { text-transform: uppercase; }
+md-filled-button, md-filled-tonal-button {
+  clip-path: polygon(-6px -6px, calc(100% + 6px) -6px, calc(100% + 6px) calc(100% - var(--x-cut) - 6px),
+    calc(100% - var(--x-cut) - 6px) calc(100% + 6px), -6px calc(100% + 6px));
+}
+md-dialog { --md-dialog-headline-font: var(--md-ref-typeface-brand); text-transform: none; }
+md-dialog [slot="headline"] { text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Colour theme cells (Ember | Phosphor) in the settings: the current one is filled. */
+.palette-toggle { display: flex; }
+/* Screen effects: Off across the top, the looks two by two. The cells share their borders, like a row of them does. */
+.look-toggle { display: grid; grid-template-columns: 1fr 1fr; padding: 0 2px 2px 0; }
+.look-toggle .cell { margin: 0 -2px -2px 0; height: 36px; padding: 0 6px; justify-content: center; }
+.look-toggle .cell:first-child { grid-column: 1 / -1; }
+.look-toggle + .quiet { margin: -8px 0 0; min-height: 40px; } /* two lines, so the rows below stay put */
+.palette-toggle + .quiet { margin: -8px 0 0; }
+.pt-btn { gap: 8px; }
+.pt-swatch { width: 12px; height: 12px; flex: none; outline: 1px solid rgb(0 0 0 / .5); }
+.pt-btn[aria-pressed="true"] .pt-swatch { outline: 0; box-shadow: 0 0 0 1.5px var(--c-on-frame); }
+/* literal colours on purpose: each swatch previews its own palette (frame / action), whichever is active */
+.pt-btn[data-palette-id="ember"] .pt-swatch { background: linear-gradient(135deg, #d74525 50%, #f2b33d 50%); }
+.pt-btn[data-palette-id="phosphor"] .pt-swatch { background: linear-gradient(135deg, #81d109 50%, #5ec4d6 50%); }
+
+/* ---------- slot labels ----------
+   Cells mounted on the fixed slot (#slot-labels follows #focus-frame's top/height), never on a card, so
+   the flip is untouched. They sit on the slot's outer fine line (the ring reaches 7px out: 3 + 3 + 1), in
+   the frame colour: top-left rests on it, bottom-right hangs from it. FOCUS_GAP (app.js) leaves room. */
+#slot-labels { position: absolute; left: 16px; right: 16px; top: 50%; height: 0; z-index: 2; pointer-events: none; }
+#tread-stage.tread-ready #slot-labels { transition: top var(--x-flip) var(--x-ease), height var(--x-flip) var(--x-ease); }
+/* The cell's inner edge sits on the inner edge of the outer fine line (6px out) and its side is flush with that
+   line's outer edge (7px out), so it never spills into the gap between the two lines. overflow: clip = the
+   edge the cells slide out from behind (see the slide animations below). */
+#slot-labels .hang { overflow: clip; }
+#slot-labels .hang.tl { left: -7px; bottom: calc(100% + 6px); max-width: calc(100% + 14px); }
+#slot-labels .hang.br { right: -7px; top: calc(100% + 6px); }
+#slot-labels .cell { height: 24px; padding: 0 9px; --cell-line: var(--c-frame); }
+#slot-labels .slot-title { display: block; min-width: 0; flex: 0 1 auto; line-height: 20px; overflow: hidden; text-overflow: ellipsis; }
+#slot-labels .slot-value { font: 400 15px/1 var(--md-ref-typeface-brand); letter-spacing: 0.04em; text-transform: none; }
+/* They change with the panel, sliding rather than fading: on the way out the top cells sink and the
+   bottom cells rise back behind the slot (during the panel's fade-out), the text swaps at the switch, then
+   the top cells slide up and the bottom cells slide down out from behind it (with the panel's fade-in). */
+#slot-labels.lens-in .hang.tl > * { animation: slot-rise var(--x-lens, 584ms) cubic-bezier(0.2, 0, 0, 1) both; }
+#slot-labels.lens-in .hang.br > * { animation: slot-drop var(--x-lens, 584ms) cubic-bezier(0.2, 0, 0, 1) both; }
+#slot-labels.lens-out .hang.tl > * { animation: slot-sink var(--x-lens-out, 216ms) cubic-bezier(0.4, 0, 1, 1) forwards; }
+#slot-labels.lens-out .hang.br > * { animation: slot-lift var(--x-lens-out, 216ms) cubic-bezier(0.4, 0, 1, 1) forwards; }
+@keyframes slot-rise { from { transform: translateY(100%); } }
+@keyframes slot-drop { from { transform: translateY(-100%); } }
+@keyframes slot-sink { to { transform: translateY(100%); } }
+@keyframes slot-lift { to { transform: translateY(-100%); } }
+
+/* ---------- screen effects (screen.js) ---------- */
+.crt-layer[popover] {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: none; pointer-events: none; overflow: hidden;
+}
+.crt-layer:not([popover]), .crt-layer[popover]:not(:popover-open) { display: none; }
+.crt-mask[popover] { mix-blend-mode: multiply; }
+/* Light the raster needs on black areas, in the theme's own color. */
+.crt-ambient[popover] { mix-blend-mode: screen; background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--c-frame) var(--light), black), color-mix(in srgb, var(--c-frame) calc(var(--light) * 0.45), black)); }
+.crt-ambient.even { background: color-mix(in srgb, var(--c-frame) var(--light), black); }
+.crt-sweep[popover] { mix-blend-mode: screen; }
+/* A hum bar: mains hum (60 Hz) beating against the picture (59.94 Hz) crawls up once every 1 / 0.06 = 16.7 s. One soft
+   band per screen height, two of them stacked, so the loop has no seam. Flat elsewhere, or it would read as a vignette. */
+.crt-sweep::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 200%;
+  background: linear-gradient(transparent 30%, color-mix(in srgb, var(--tint) 2%, transparent) 38%, color-mix(in srgb, var(--tint) 8%, transparent) 50%, color-mix(in srgb, var(--tint) 2%, transparent) 62%, transparent 70%) 0 0 / 100% 50%;
+  animation: crt-sweep 16.7s linear infinite;
+}
+@keyframes crt-sweep { to { transform: translateY(-50%); } }
+@media (prefers-reduced-motion: reduce) { .crt-layer.crt-sweep { display: none; } }
+/* The dark lines eat into thin strokes and dim colors, so while a look is on the text is heavier and the dim tone brighter. */
+html[data-crt] { --w-small: 700; --stroke: 0.03em; }
+:root[data-crt][data-palette="ember"] { --c-dim: #d6bca2; }
+:root[data-crt][data-palette="phosphor"] { --c-dim: #bbcf9c; }
+/* Glow eats into thin dark lettering on lit cells, so it's set heavier while a look is on (monospace: the width stays). */
+html[data-crt] :is(.cell.on, .cell[aria-pressed="true"], .cell[aria-selected="true"], .week-day.today .when, .step[data-status="active"] .avatar) { --c-on-frame: #000; font-weight: 700; -webkit-text-stroke: 0.055em currentColor; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 600px) {
+  /* phones: every pixel above the tread counts (static page) */
+  .top-bar { margin: 30px 0 86px; padding: 10px 12px; } /* 86px: the hung tabs and the weekday strip each get their own row in this band */
+  .session { padding: 10px 2px 12px 12px; }
+  .day-name { font-size: 22px; } .day-name .meta { display: none; } /* no room for "quad focus" beside the date; the muscle cells say it */
+  .session > .day-strip { left: calc(0px - var(--b-panel, var(--panel))); } .day-strip .day-cell { flex: 1 1 0; justify-content: center; height: 42px; padding: 0; } /* full width: big enough for a thumb */
+  .day-muscles .cell { padding: 0 7px; font-size: 10px; letter-spacing: 0.06em; }
+  .target { gap: 8px 20px; padding: 10px 12px; }
+  .target dd { font-size: 20px; line-height: 26px; }
+  .target dt { letter-spacing: 0.04em; }
+  .weight input { width: 3.3em; } .weight .k { letter-spacing: 0.04em; }
+  .week-day .muscles { display: none; }
+  .rules { grid-template-columns: 1fr; gap: 2px; } .rules dd { margin-bottom: 10px; }
+  .sub-long { display: none; } /* "// 5-day plan" */
+  /* uppercase monospace is wide: let the title take two lines instead of truncating */
+  .brand-title { white-space: normal; text-wrap: balance; line-height: 1.05; font-size: calc(var(--brand-size) * 0.66); }
+  .settings-btn { width: 36px; height: 36px; --md-icon-size: 22px; }
+  #tabs .cell.tall { padding: 0 8px; font-size: 10.5px; letter-spacing: 0.08em; gap: 5px; }
+  /* open step on phones: the status beacon gets its own row under the title (the uppercase mono title
+     needs the width); it lines up with the title text (avatar 48px + 12px gap) */
+  .step.open .step-head { flex-wrap: wrap; row-gap: 0; }
+  .step.open .status-chip { order: 10; flex: 1 0 calc(100% - 64px); padding-left: 60px; margin-top: -6px; }
+  .step.open .example-btn { order: 11; margin: -10px -7px -8px 0; } /* at the end of the status row, under the all-sets box */
+  .step-titles h2 { letter-spacing: 0.02em; }
+  .body { padding-left: 16px; }
+  .step-head { gap: 12px; }
+  /* collapsed headers on phones: one-line titles, compact count */
+  .step:not(.open) .step-titles h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step:not(.open) .head-result { font-size: 14px; }
+  .step:not(.open) .status-chip { display: none !important; } /* room for the title */
+}
+@media (max-width: 370px) { .look-toggle .cell { padding: 0 2px; font-size: 11px; letter-spacing: 0.02em; } } /* the longest names still fit two to a row */
+@media (max-width: 340px) { .weight-row .settings-row { gap: 6px; padding: 8px 6px; } } /* at full size this row would widen the window's contents */
+/* ---------- phone chrome: header + day panel folded into one bar ----------
+   app.js sets data-chrome on <html> on phones only ("min" = folded, "open"). The folded bar is a plain window (the panels' line, square: its bottom line is
+   the progress gauge, so no cut there): logo tile, the name as the one datum, the done count, a chevron.
+   The whole bar is the button that opens the header and panel. */
+html[data-chrome="min"] :is(.page > .top-bar, #day-panel) { display: none; }
+html[data-chrome="open"] :is(.page > .top-bar, #day-panel),
+.mini-bar { animation: chrome-in 240ms cubic-bezier(0.2, 0, 0, 1) both; }
+@keyframes chrome-in { from { opacity: 0; transform: translateY(-6px); } }
+.mini-bar {
+  position: relative; flex: none; margin: 0 0 14px; border: var(--panel) solid var(--c-line);
+  background: var(--md-sys-color-surface-container-low); --cell-line: var(--c-line);
+}
+.mini-bar::after { /* the gauge: done share of the bottom line, in the frame colour */
+  content: ''; position: absolute; left: calc(0px - var(--b-panel, var(--panel))); bottom: calc(0px - var(--b-panel, var(--panel))); height: var(--panel); pointer-events: none;
+  width: calc((100% + 2 * var(--b-panel, var(--panel))) * var(--done, 0)); background: var(--c-frame);
+}
+.mini-open {
+  appearance: none; position: relative; display: flex; align-items: center; gap: 12px; width: 100%; height: 48px;
+  margin: 0; padding: 0 8px; border: 0; background: none; color: var(--c-text); cursor: pointer; text-align: left;
+  outline: none; --md-focus-ring-shape: 0; --md-icon-size: 22px;
+}
+.mini-open .logo {
+  width: 32px; height: 32px; flex: none; display: grid; place-items: center;
+  background: var(--c-frame); color: var(--c-on-frame); --md-icon-size: 20px;
+}
+.mini-name {
+  flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font: 400 20px/1 var(--md-ref-typeface-brand); letter-spacing: 0.04em; text-transform: uppercase;
+}
+.mini-count { flex: none; font: 400 15px/1 var(--md-ref-typeface-brand); letter-spacing: 0.06em; color: var(--c-dim); }
+.mini-open > md-icon { color: var(--c-btn); flex: none; }
+
+/* Reduced motion (an OS setting): no transitions or animations anywhere; the JS also skips tilt and flips. */
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Help dialog keyboard list: key cells | what they do. */
+.help-keys { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 12px; align-items: baseline; }
+.help-keys dt { white-space: nowrap; }
+.help-keys dd { margin: 0; color: var(--md-sys-color-on-surface-variant); }
